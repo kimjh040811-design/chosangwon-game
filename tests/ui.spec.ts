@@ -671,7 +671,18 @@ test("sticker movement, keyboard resizing and saved-version approval use the sam
   await page.setViewportSize({ width: 390, height: 844 });
   await resume(page, episodeSeed()); await choose(page, "group"); await ask(page);
   await page.getByRole("button", { name: "이 사진 편집하기" }).click();
-  await page.getByRole("button", { name: "● 스티커 추가", exact: true }).click();
+  const thumbnails = page.locator(".stickers canvas");
+  await expect(thumbnails).toHaveCount(12);
+  await expect.poll(() => thumbnails.evaluateAll((nodes) =>
+    nodes.every((node) => {
+      const thumb = node as HTMLCanvasElement;
+      const ctx = thumb.getContext("2d")!;
+      return [0, thumb.width - 1].every((x) =>
+        [0, thumb.height - 1].every((y) => ctx.getImageData(x, y, 1, 1).data[3] === 255),
+      );
+    }),
+  )).toBe(true);
+  await page.getByRole("button", { name: "딸기 스티커 추가", exact: true }).click();
   await page.getByRole("slider", { name: "스티커 크기" }).focus();
   await page.keyboard.press("End");
   const box = (await canvas(page).boundingBox())!;
@@ -684,7 +695,7 @@ test("sticker movement, keyboard resizing and saved-version approval use the sam
   await page.getByRole("button", { name: "다시 실행", exact: true }).click();
   await page.getByRole("button", { name: "저장", exact: true }).click();
   const version = (await stored(page)).versions.at(-1)!;
-  expect(version.edits[0].kind).toBe("sticker");
+  expect(version.edits[0]).toMatchObject({ kind: "sticker", symbol: "strawberry" });
   expect(protectsFriend(version.photo, "chiikawa", version.edits)).toBe(true);
   await page.getByRole("button", { name: "친구에게 편집본 보여 주기" }).click(); await replies(page);
   await expect(page.getByRole("log")).toContainText("응! 이제 괜찮아. 고마워!");

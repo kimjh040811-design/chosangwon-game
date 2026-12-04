@@ -11,6 +11,17 @@ import {
 import { photoById } from "./data";
 import type { Edit, PhotoId, Point } from "./model";
 import { paintPhoto } from "./Photo";
+import { paintSticker, stickers } from "./stickers";
+
+function StickerPreview({ symbol }: { symbol: string }) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const ctx = canvas.current?.getContext("2d");
+    if (ctx) paintSticker(ctx, symbol, 48, 48, 96);
+  }, [symbol]);
+  return <canvas ref={canvas} width={96} height={96} aria-hidden="true" />;
+}
+
 export default function Editor({
   photo,
   initial,
@@ -286,20 +297,21 @@ export default function Editor({
         <fieldset>
           <legend>스티커 추가</legend>
           <div className="stickers">
-            {["●", "■", "▲", "◆", "★", "⬟"].map((symbol) => (
+            {stickers.map(({ id, name }) => (
               <button
-                key={symbol}
-                aria-label={`${symbol} 스티커 추가`}
+                key={id}
+                aria-label={`${name} 스티커 추가`}
                 onClick={() => {
                   commit([
                     ...edits,
-                    { kind: "sticker", symbol, x: 0.5, y: 0.5, size: 0.18 },
+                    { kind: "sticker", symbol: id, x: 0.5, y: 0.5, size: 0.18 },
                   ]);
                   setSelected(edits.length);
                   setMode("move");
                 }}
               >
-                {symbol}
+                <StickerPreview symbol={id} />
+                <span>{name}</span>
               </button>
             ))}
           </div>

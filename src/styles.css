@@ -1322,17 +1322,31 @@ legend {
   margin-bottom: 10px;
 }
 .stickers {
-  display: flex;
-  gap: 9px;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
 }
 .stickers button {
-  background: #f8d37c;
-  font-size: 24px;
-  color: #6d6046;
-  width: 46px;
-  height: 46px;
-  padding: 4px;
-  border-color: #ebd29a;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  min-height: 58px;
+  padding: 4px 2px;
+  background: #fffaf4;
+  color: #634c56;
+  font-size: 11px;
+  line-height: 1.2;
+  border-color: #ecddd7;
+  border-radius: 12px;
+}
+.stickers button:hover {
+  background: #fff1f0;
+  border-color: #ce9ba7;
+}
+.stickers canvas {
+  display: block;
+  width: min(100%, 42px);
+  height: auto;
   border-radius: 8px;
 }
 .sticker-settings {
@@ -2073,12 +2087,6 @@ textarea {
   .stickers {
     gap: 7px;
   }
-  .stickers button {
-    width: 40px;
-    height: 42px;
-    font-size: 22px;
-    min-height: 42px;
-  }
   .detail-actions {
     padding: 15px;
   }
@@ -2516,9 +2524,6 @@ legend,
 }
 .sticker-settings input {
   min-width: 0;
-}
-.stickers {
-  flex-wrap: wrap;
 }
 .editor-image {
   position: relative;

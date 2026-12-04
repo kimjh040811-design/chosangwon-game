@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { photoById, isRetiredPhoto } from "./data";
 import type { Edit, PhotoId } from "./model";
+import { paintSticker } from "./stickers";
 const mosaicLayers = new WeakMap<
   HTMLImageElement,
   { mosaic: HTMLCanvasElement; overlay: HTMLCanvasElement }
@@ -75,14 +76,7 @@ export function paintPhoto(
       layer.stroke();
       ctx.drawImage(overlay, 0, 0);
     } else {
-      const size = edit.size * w;
-      ctx.fillStyle = "#f8d37c";
-      ctx.fillRect(edit.x * w - size / 2, edit.y * h - size / 2, size, size);
-      ctx.font = `${size * 0.66}px "Segoe UI Emoji",sans-serif`;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillStyle = "#5f5340";
-      ctx.fillText(edit.symbol, edit.x * w, edit.y * h + size * 0.04);
+      paintSticker(ctx, edit.symbol, edit.x * w, edit.y * h, edit.size * w);
     }
   }
 }
